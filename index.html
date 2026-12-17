@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 🎉</title>
+  <!-- Google Fonts for a clean, romantic look -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <!-- Confetti Library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #ff4d79;
+      --secondary: #ff9eb5;
+      --bg: #fff5f8;
+      --card-bg: #ffffff;
+      --text: #333333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff0f5, #ffe6eb, #f3e8ff);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 80px; /* space for mobile bottom nav */
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #777;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    nav button span.icon {
+      font-size: 1.3rem;
+    }
+
+    nav button.active {
+      color: var(--primary);
+      transform: scale(1.08);
+    }
+
+    /* Desktop top nav adjustment */
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 0;
+        padding-top: 70px;
+      }
+      nav {
+        top: 0;
+        bottom: auto;
+        justify-content: center;
+        gap: 40px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+      }
+      nav button {
+        flex-direction: row;
+        font-size: 1rem;
+      }
+    }
+
+    /* Container & Pages */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      flex: 1;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Page */
+    .hero {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(255, 77, 121, 0.12);
+    }
+
+    .hero h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.2rem, 7vw, 3.8rem);
+      color: var(--primary);
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: #555;
+      max-width: 500px;
+      margin: 0 auto 24px;
+    }
+
+    .hero-img {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 5px solid var(--secondary);
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(255, 77, 121, 0.25);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 77, 121, 0.35);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn:hover {
+      background: #e63963;
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Photos Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .photo-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-card .caption {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      text-align: center;
+      color: #555;
+    }
+
+    /* Videos Grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 700px) {
+      .video-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .video-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .video-card video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 360px;
+    }
+
+    .video-card .caption {
+      padding-top: 10px;
+      font-size: 0.95rem;
+      text-align: center;
+      color: #555;
+      font-weight: 500;
+    }
+
+    /* Note / Letter Page */
+    .letter-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(255, 77, 121, 0.12);
+      line-height: 1.8;
+      font-size: 1.02rem;
+      color: #444;
+    }
+
+    .letter-card p {
+      margin-bottom: 16px;
+    }
+
+    .signature {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.5rem;
+      color: var(--primary);
+      text-align: right;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Menu -->
+  <nav>
+    <button class="active" onclick="showPage('home', this)">
+      <span class="icon">🎂</span> Home
+    </button>
+    <button onclick="showPage('photos', this)">
+      <span class="icon">📸</span> Photos
+    </button>
+    <button onclick="showPage('videos', this)">
+      <span class="icon">🎥</span> Videos
+    </button>
+    <button onclick="showPage('note', this)">
+      <span class="icon">💌</span> Note
+    </button>
+  </nav>
+
+  <main class="container">
+
+    <!-- PAGE 1: HOME -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <!-- Replace with her favorite photo -->
+        <img src="https://picsum.photos/300/300?random=1" alt="Birthday Girl" class="hero-img" />
+        <h1>Happy Birthday!</h1>
+        <p>Wishing the happiest of birthdays to someone truly special. Here is a little corner of the internet filled with our favorite memories.</p>
+        <button class="btn" onclick="fireConfetti()">Pop Confetti 🎉</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: PHOTOS -->
+    <section id="photos" class="page">
+      <h2 class="section-title">Our Favorite Moments</h2>
+      <div class="gallery-grid">
+        <!-- Duplicate a .photo-card block to add more pictures -->
+        <div class="photo-card">
+          <img src="https://picsum.photos/400/500?random=2" alt="Memory 1" />
+          <div class="caption">That unforgettable day ❤️</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://picsum.photos/400/500?random=3" alt="Memory 2" />
+          <div class="caption">Always smiling ✨</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://picsum.photos/400/500?random=4" alt="Memory 3" />
+          <div class="caption">Best memory together</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://picsum.photos/400/500?random=5" alt="Memory 4" />
+          <div class="caption">Cutest photo ever!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: VIDEOS -->
+    <section id="videos" class="page">
+      <h2 class="section-title">Videos & Clips</h2>
+      <div class="video-grid">
+        <!-- Replace "your-video-1.mp4" with your actual video file path -->
+        <div class="video-card">
+          <video controls playsinline poster="https://picsum.photos/500/300?random=6">
+            <source src="your-video-1.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="caption">A little video memory 🎬</div>
+        </div>
+
+        <div class="video-card">
+          <video controls playsinline poster="https://picsum.photos/500/300?random=7">
+            <source src="your-video-2.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div class="caption">My favorite clip of you 💖</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: BIRTHDAY NOTE -->
+    <section id="note" class="page">
+      <h2 class="section-title">For You</h2>
+      <div class="letter-card">
+        <p>Happy Birthday,</p>
+        <p>I hope today brings you as much joy, laughter, and warmth as you bring into my life every single day. From our silly conversations to every memory we've made together, I'm so lucky to have you.</p>
+        <p>May this new year bring you endless happiness, success in everything you dream of, and lots of cake!</p>
+        <div class="signature">Always yours ❤️</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Switch between pages
+    function showPage(pageId, btnElement) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      // Remove active class from all nav buttons
+      document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+
+      // Show selected page and highlight button
+      document.getElementById(pageId).classList.add('active');
+      btnElement.classList.add('active');
+
+      // Scroll smoothly to top on mobile
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Confetti burst function
+    function fireConfetti() {
+      const duration = 2000;
+      const end = Date.now() + duration;
+
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#ff4d79', '#ff9eb5', '#ffd166', '#a855f7']
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#ff4d79', '#ff9eb5', '#ffd166', '#a855f7']
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+
+    // Trigger confetti automatically when the page loads
+    window.addEventListener('load', () => {
+      setTimeout(fireConfetti, 400);
+    });
+  </script>
+</body>
+</html>
